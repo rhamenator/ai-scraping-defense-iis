@@ -6,6 +6,15 @@
 
 This repository is being repositioned toward the original goal: a pure-.NET implementation of the `ai-scraping-defense` stack rather than an IIS-to-Linux control-plane adapter.
 
+> **IIS security notice (CVE-2026-142748, NemesIIS):** The current edge gateway
+> targets ASP.NET Core on .NET 10, and the [IIS guide](docs/iis_deployment_guide.md)
+> uses the ASP.NET Core Module with a `No Managed Code` app pool. The vulnerable
+> classic ASP.NET/.NET Framework component is not part of this application.
+> Still patch any shared Windows/IIS host that runs classic ASP.NET sites,
+> including retired deployments under `archive/legacy-python-iis/`, with the
+> applicable December 2026 .NET Framework update and restart it. See
+> [Microsoft's guidance](https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359).
+
 The solution is now split into role-oriented .NET projects while still shipping as a single deployable for v1:
 
 - `AiScrapingDefense.EdgeGateway` for the ASP.NET Core host, middleware, operator API, webhook intake, and Redis-backed enforcement
