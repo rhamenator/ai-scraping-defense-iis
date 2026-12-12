@@ -208,7 +208,9 @@ public sealed class RaftSnapshotTests : IDisposable
         public async Task AppendBlockAsync(long index, string ip)
         {
             var command = new ConsensusCommand(Guid.NewGuid(), ConsensusCommand.BlockOperation, ip, "test", ["t"], DateTimeOffset.UtcNow, Far);
-            await Wal.AppendAsync(new BinaryLogEntry { Content = JsonSerializer.SerializeToUtf8Bytes(command, Json), Term = 1 }, index);
+            // An imported log can already be in a later term; never append an older one.
+            var term = Math.Max(1L, ((IPersistentState)Wal).Term);
+            await Wal.AppendAsync(new BinaryLogEntry { Content = JsonSerializer.SerializeToUtf8Bytes(command, Json), Term = term }, index);
             await Wal.CommitAsync(index);
         }
 
